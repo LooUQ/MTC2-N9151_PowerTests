@@ -1,0 +1,18 @@
+#
+# Copyright (c) 2026 LooUQ, Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# LTE settings shared by the cellular power tests (powertest_lte.c). Pull in
+# with  rsource "../common/Kconfig.lte"
+#
+
+config POWERTEST_APN
+	string "APN set on the default context (cid 0)"
+	default "go.mono"
+
+config POWERTEST_CONNECT_TIMEOUT_S
+	int "Max wait (s) for network registration"
+	default 600
+	help
+	  If the modem has not registered within this time, the test gives up
+	  and sets the modem back to CFUN=0.

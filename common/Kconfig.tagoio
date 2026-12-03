@@ -1,0 +1,29 @@
+#
+# Copyright (c) 2026 LooUQ, Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# TagoIO TIP (UDP) settings shared by the data power tests. Pull in with
+#   rsource "../common/Kconfig.tagoio"
+# The device token and hash go in common/secrets.conf (ignored by git); see
+# common/secrets.conf.example.
+#
+
+config TAGO_SERVER_ADDRESS
+	string "TagoIO TIP UDP server hostname"
+	default "udp.tip.us-e1.tago.io"
+
+config TAGO_SERVER_PORT
+	int "TagoIO TIP UDP server port"
+	default 5683
+
+config TAGO_DEVICE_TOKEN
+	string "TagoIO device token"
+	default ""
+	help
+	  Set in common/secrets.conf (not committed).
+
+config TAGO_HASH
+	string "TagoIO device hash"
+	default ""
+	help
+	  Set in common/secrets.conf (not committed).

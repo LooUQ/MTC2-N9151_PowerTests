@@ -12,5 +12,6 @@ set(POWERTEST_COMMON ${CMAKE_CURRENT_SOURCE_DIR}/../common)
 target_sources(app PRIVATE
   src/main.c
   ${POWERTEST_COMMON}/powertest_marker.c
+  ${POWERTEST_COMMON}/powertest_lte.c
 )
 target_include_directories(app PRIVATE ${POWERTEST_COMMON})

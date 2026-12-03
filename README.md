@@ -10,6 +10,7 @@ Each folder is a standalone Zephyr / nRF Connect SDK application.
 |---|---|
 | [baseline-idle](baseline-idle/README.rst) | 1. Baseline application loop, RF off (`AT+CFUN=0`) |
 | [cellular-connect](cellular-connect/README.rst) | 2. LTE-M network connect from RF off, then registered idle (APN `go.mono`, PSM/eDRX off) |
+| [cellular-sendrecv](cellular-sendrecv/README.rst) | 3. LTE-M send/receive, one 128-byte TagoIO TIP exchange from registered idle, no RAI; P0.14 between send and receive |
 | [common](common) | Shared code used by every test (not a test) |
 
 ## Common conventions
@@ -29,8 +30,18 @@ once in [common](common):
 - `powertest_markers.dtsi`: marker pins, included by each test's `boards/mtc2n9151_nrf9151_ns.overlay`
 - `Kconfig.powertest`: start delay, marker timing and loop interval, pulled in by each test's `Kconfig` (`rsource`)
 
-To add a test, copy an existing test folder, keep those three hooks, and add a
-row to the table above.
+Cellular tests also use:
+
+- `powertest_lte.c/.h`: modem to CFUN=0, LTE setup (PSM/eDRX off, APN), connect, wait for RRC idle
+- `Kconfig.lte`: APN and connect timeout
+
+Tests that send data to TagoIO (TIP over UDP) also use `Kconfig.tagoio` and
+`common/secrets.conf`, which holds the device token and hash and is ignored by
+git. Copy `common/secrets.conf.example` to `common/secrets.conf` and fill it
+in.
+
+To add a test, copy an existing test folder, keep its hooks into `common`, and
+add a row to the table above.
 
 **Two builds per test:**
 

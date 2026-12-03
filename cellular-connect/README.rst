@@ -78,11 +78,13 @@ Files
 
 ``src/main.c``
    The test sequence.
-``Kconfig``, ``prj.conf``
-   APN, connect timeout, and the shared timing settings.
+``prj.conf``
+   Network mode, APN, connect timeout, and the shared timing settings.
 ``overlay-power.conf``
    Measurement-build overrides.
 ``boards/mtc2n9151_nrf9151_ns.overlay``
    Includes the shared marker pin definitions.
 
-Shared code (marker helper, marker pins, timing Kconfig) is in ``../common``.
+Shared with the other tests, in ``../common``: marker helper and pins, LTE
+setup and connect (``powertest_lte.c``), ``Kconfig.powertest`` and
+``Kconfig.lte`` (APN, connect timeout).

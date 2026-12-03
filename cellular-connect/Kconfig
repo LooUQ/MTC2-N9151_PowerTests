@@ -5,18 +5,7 @@
 
 menu "Power Test Settings"
 rsource "../common/Kconfig.powertest"
-
-config POWERTEST_APN
-	string "APN set on the default context (cid 0)"
-	default "go.mono"
-
-config POWERTEST_CONNECT_TIMEOUT_S
-	int "Max wait (s) for network registration"
-	default 600
-	help
-	  If the modem has not registered within this time, it is set back to
-	  CFUN=0 and the application idles with RF off.
-
+rsource "../common/Kconfig.lte"
 endmenu
 
 menu "Zephyr Kernel"

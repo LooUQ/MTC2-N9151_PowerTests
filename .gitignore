@@ -4,3 +4,6 @@
 
 # build output, in any test project folder
 build*/
+
+# local credentials (see common/secrets.conf.example)
+secrets.conf

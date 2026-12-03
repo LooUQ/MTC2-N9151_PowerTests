@@ -1,0 +1,13 @@
+sample:
+  description: MTC2-N9151 power test 3 - LTE-M 128-byte TagoIO TIP send/receive
+  name: powertest cellular send/receive
+common:
+  platform_allow:
+    - mtc2n9151/nrf9151/ns
+  integration_platforms:
+    - mtc2n9151/nrf9151/ns
+  tags: power
+tests:
+  powertest.cellular_sendrecv.dev: {}
+  powertest.cellular_sendrecv.power:
+    extra_args: EXTRA_CONF_FILE=overlay-power.conf

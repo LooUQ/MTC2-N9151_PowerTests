@@ -1,0 +1,34 @@
+/*
+ * Copyright (c) 2026 LooUQ, Inc.
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Power-test marker GPIOs (see src/powertest_marker.h). Each is signalled
+ * 500 ms high, then 500 ms low, before the event it marks:
+ *
+ *   P0.13  marker-test  once, before the state under test begins
+ *   P0.14  marker-iter  between iterations of the event under test
+ *                       (tests with iterations only; held low otherwise)
+ *
+ * Both pins are unused by the MTC2-N9151 board definition. Change the pins
+ * here to move a marker; the application only uses the aliases.
+ */
+
+/ {
+	powertest_markers {
+		compatible = "gpio-leds";
+
+		marker_test: marker_test {
+			gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>;
+			label = "Test start";
+		};
+		marker_iter: marker_iter {
+			gpios = <&gpio0 14 GPIO_ACTIVE_HIGH>;
+			label = "Iteration";
+		};
+	};
+
+	aliases {
+		marker-test = &marker_test;
+		marker-iter = &marker_iter;
+	};
+};

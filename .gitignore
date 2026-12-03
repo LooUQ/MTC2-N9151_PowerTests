@@ -2,5 +2,5 @@
 *.swp
 *~
 
-# build
-/build*/
+# build output, in any test project folder
+build*/

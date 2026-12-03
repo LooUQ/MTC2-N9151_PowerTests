@@ -1,0 +1,13 @@
+sample:
+  description: MTC2-N9151 power test 1 - baseline idle loop, modem at CFUN=0
+  name: powertest baseline idle
+common:
+  platform_allow:
+    - mtc2n9151/nrf9151/ns
+  integration_platforms:
+    - mtc2n9151/nrf9151/ns
+  tags: power
+tests:
+  powertest.baseline_idle.dev: {}
+  powertest.baseline_idle.power:
+    extra_args: EXTRA_CONF_FILE=overlay-power.conf

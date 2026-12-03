@@ -9,6 +9,8 @@ Each folder is a standalone Zephyr / nRF Connect SDK application.
 | Folder | Test |
 |---|---|
 | [baseline-idle](baseline-idle/README.rst) | 1. Baseline application loop, RF off (`AT+CFUN=0`) |
+| [cellular-connect](cellular-connect/README.rst) | 2. LTE-M network connect from RF off, then registered idle (APN `go.mono`, PSM/eDRX off) |
+| [common](common) | Shared code used by every test (not a test) |
 
 ## Common conventions
 
@@ -20,7 +22,15 @@ Each signal is 500 ms high, then 500 ms low, before the event it marks:
 | P0.13 | `marker-test` | Start of the state under test (once) |
 | P0.14 | `marker-iter` | Each iteration of the event under test (tests with iterations) |
 
-The helper is `src/powertest_marker.c/.h` in each project.
+The pins, the helper (`pt_marker_signal()`) and the shared timing Kconfig live
+once in [common](common):
+
+- `powertest_marker.c/.h`: marker helper, added to each test by its `CMakeLists.txt`
+- `powertest_markers.dtsi`: marker pins, included by each test's `boards/mtc2n9151_nrf9151_ns.overlay`
+- `Kconfig.powertest`: start delay, marker timing and loop interval, pulled in by each test's `Kconfig` (`rsource`)
+
+To add a test, copy an existing test folder, keep those three hooks, and add a
+row to the table above.
 
 **Two builds per test:**
 

@@ -1,0 +1,33 @@
+#
+# Copyright (c) 2026 LooUQ, Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Settings shared by every power test. Each test's Kconfig pulls this in with
+#   rsource "../common/Kconfig.powertest"
+#
+
+config POWERTEST_START_DELAY_S
+	int "Delay (s) after setup before the test marker"
+	default 5
+	help
+	  Idle time after setup (modem at CFUN=0) and before the P0.13 marker,
+	  giving time to arm the power analyzer and logic analyzer and letting
+	  the current settle after boot.
+
+config POWERTEST_MARKER_PULSE_MS
+	int "Marker high time (ms)"
+	default 500
+	help
+	  A marker GPIO is driven high for this long, then low.
+
+config POWERTEST_MARKER_GAP_MS
+	int "Wait (ms) after the marker falls, before the event under test"
+	default 500
+
+config POWERTEST_LOOP_INTERVAL_MS
+	int "Application loop wake interval (ms), 0 = never wake"
+	default 1000
+	help
+	  The idle application loop sleeps this long, wakes, and sleeps again,
+	  doing no other work. 0 makes the loop sleep forever (no periodic
+	  ticks).

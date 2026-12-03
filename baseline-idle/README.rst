@@ -64,14 +64,19 @@ Files
 
 ``src/main.c``
    The test sequence.
-``src/powertest_marker.c/.h``
-   Marker helper: ``pt_marker_signal()`` gives the 500 ms high / 500 ms low
-   sequence. Tests with iterations call it with ``pt_marker_iter`` (P0.14)
-   before each iteration.
-``boards/mtc2n9151_nrf9151_ns.overlay``
-   Marker pin assignment (alias ``marker-test`` = P0.13,
-   ``marker-iter`` = P0.14).
-``Kconfig``, ``prj.conf``
+``prj.conf``
    Test timing parameters.
 ``overlay-power.conf``
    Measurement-build overrides.
+``boards/mtc2n9151_nrf9151_ns.overlay``
+   Includes the shared marker pin definitions.
+
+Shared with the other tests, in ``../common``:
+
+``powertest_marker.c/.h``
+   Marker helper: ``pt_marker_signal()`` gives the 500 ms high / 500 ms low
+   sequence.
+``powertest_markers.dtsi``
+   Marker pins (alias ``marker-test`` = P0.13, ``marker-iter`` = P0.14).
+``Kconfig.powertest``
+   Timing settings (start delay, marker timing, loop interval).

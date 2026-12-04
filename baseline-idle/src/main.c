@@ -23,42 +23,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 
-#include <modem/nrf_modem_lib.h>
-#include <nrf_modem_at.h>
-
 #include "powertest_marker.h"
-
-/* Initialize the modem library and leave the modem at CFUN=0 (RF off).
- * Returns 0 if the modem confirms CFUN=0, -1 otherwise.
- */
-static int modem_rf_off(void)
-{
-	int cfun = -1;
-	int err = nrf_modem_lib_init();
-
-	if (err) {
-		printk("Modem library init failed, error: %d\n", err);
-		return -1;
-	}
-
-	/* The modem starts at CFUN=0 after init; set it explicitly anyway so the
-	 * test does not depend on that default.
-	 */
-	err = nrf_modem_at_printf("AT+CFUN=0");
-	if (err) {
-		printk("AT+CFUN=0 failed, type: %d, error: %d\n",
-		       nrf_modem_at_err_type(err), nrf_modem_at_err(err));
-		return -1;
-	}
-
-	if (nrf_modem_at_scanf("AT+CFUN?", "+CFUN: %d", &cfun) != 1 || cfun != 0) {
-		printk("Modem not at CFUN=0 (read %d)\n", cfun);
-		return -1;
-	}
-
-	printk("Modem at CFUN=0 (RF off)\n");
-	return 0;
-}
+#include "powertest_modem.h"
 
 int main(void)
 {
@@ -71,7 +37,7 @@ int main(void)
 	/* On failure, do not signal the marker: a capture with no P0.13 pulse is
 	 * not a valid baseline.
 	 */
-	if (modem_rf_off() != 0) {
+	if (pt_modem_rf_off() != 0) {
 		printk("Setup failed; test not started\n");
 		return 0;
 	}

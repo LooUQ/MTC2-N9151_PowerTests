@@ -10,7 +10,6 @@
 #include <zephyr/sys/printk.h>
 
 #include <modem/lte_lc.h>
-#include <modem/nrf_modem_lib.h>
 #include <nrf_modem_at.h>
 
 #include "powertest_lte.h"
@@ -52,25 +51,6 @@ static void lte_handler(const struct lte_lc_evt *const evt)
 	default:
 		break;
 	}
-}
-
-int pt_modem_rf_off(void)
-{
-	int cfun = -1;
-	int err = nrf_modem_lib_init();
-
-	if (err) {
-		printk("Modem library init failed, error: %d\n", err);
-		return -1;
-	}
-
-	err = nrf_modem_at_printf("AT+CFUN=0");
-	if (err ||
-	    nrf_modem_at_scanf("AT+CFUN?", "+CFUN: %d", &cfun) != 1 || cfun != 0) {
-		printk("Modem not at CFUN=0 (err %d, read %d)\n", err, cfun);
-		return -1;
-	}
-	return 0;
 }
 
 int pt_lte_configure(void)

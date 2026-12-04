@@ -1,0 +1,8 @@
+/*
+ * Copyright (c) 2026 LooUQ, Inc.
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Marker GPIOs (P0.13 test, P0.14 iteration) are defined once for all tests.
+ */
+
+#include "../../common/powertest_markers.dtsi"

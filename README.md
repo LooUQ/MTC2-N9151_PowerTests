@@ -11,6 +11,9 @@ Each folder is a standalone Zephyr / nRF Connect SDK application.
 | [baseline-idle](baseline-idle/README.rst) | 1. Baseline application loop, RF off (`AT+CFUN=0`) |
 | [cellular-connect](cellular-connect/README.rst) | 2. LTE-M network connect from RF off, then registered idle (APN `go.mono`, PSM/eDRX off) |
 | [cellular-sendrecv](cellular-sendrecv/README.rst) | 3. LTE-M send/receive, one 128-byte TagoIO TIP exchange from registered idle, no RAI; P0.14 between send and receive |
+| [ntn-connect](ntn-connect/README.rst) | 4. Test 2 over Skylo NTN: attach from RF off, then registered idle (fixed location, no GNSS) |
+| [ntn-sendrecv](ntn-sendrecv/README.rst) | 5. Test 3 over Skylo NTN: one 128-byte TIP exchange, **with RAI** (Skylo needs it to release the connection) |
+| [gnss-fix](gnss-fix/README.rst) | 6. GNSS single fix, cold start (stored GNSS data deleted each run), LTE off, then RF off |
 | [common](common) | Shared code used by every test (not a test) |
 
 ## Common conventions
@@ -30,13 +33,22 @@ once in [common](common):
 - `powertest_markers.dtsi`: marker pins, included by each test's `boards/mtc2n9151_nrf9151_ns.overlay`
 - `Kconfig.powertest`: start delay, marker timing and loop interval, pulled in by each test's `Kconfig` (`rsource`)
 
+Tests that use the modem also use:
+
+- `powertest_modem.c/.h`: modem library init, modem to CFUN=0 (confirmed)
+
 Cellular tests also use:
 
-- `powertest_lte.c/.h`: modem to CFUN=0, LTE setup (PSM/eDRX off, APN), connect, wait for RRC idle
+- `powertest_lte.c/.h`: LTE setup (PSM/eDRX off, APN), connect, wait for RRC idle
 - `Kconfig.lte`: APN and connect timeout
 
-Tests that send data to TagoIO (TIP over UDP) also use `Kconfig.tagoio` and
-`common/secrets.conf`, which holds the device token and hash and is ignored by
+NTN tests also use:
+
+- `powertest_ntn.c/.h`: band lock, fixed device location, answers the modem's location requests
+- `Kconfig.ntn`: band list and device position (default: LooUQ, Traverse City, MI)
+
+Tests that send data to TagoIO (TIP over UDP) also use `powertest_tip.c/.h`
+(payload, socket), `Kconfig.tagoio` and `common/secrets.conf`, which holds the device token and hash and is ignored by
 git. Copy `common/secrets.conf.example` to `common/secrets.conf` and fill it
 in.
 

@@ -11,12 +11,7 @@
 
 #include <zephyr/kernel.h>
 
-/* Initialize the modem library and confirm the modem is at CFUN=0 (RF off).
- * Returns 0 on success.
- */
-int pt_modem_rf_off(void);
-
-/* At CFUN=0: request PSM and eDRX off, and set CONFIG_POWERTEST_APN on the
+/* Call after pt_modem_rf_off() (powertest_modem.h). At CFUN=0: request PSM and eDRX off, and set CONFIG_POWERTEST_APN on the
  * default context (cid 0). Sends settings only, no RF activity. Returns 0 on
  * success.
  */

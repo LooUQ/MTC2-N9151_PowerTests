@@ -1,0 +1,14 @@
+#
+# Copyright (c) 2026 LooUQ, Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+
+menu "Power Test Settings"
+rsource "../common/Kconfig.powertest"
+rsource "../common/Kconfig.lte"
+rsource "../common/Kconfig.ntn"
+endmenu
+
+menu "Zephyr Kernel"
+source "Kconfig.zephyr"
+endmenu

@@ -30,6 +30,7 @@
 
 #include "powertest_lte.h"
 #include "powertest_marker.h"
+#include "powertest_modem.h"
 
 int main(void)
 {

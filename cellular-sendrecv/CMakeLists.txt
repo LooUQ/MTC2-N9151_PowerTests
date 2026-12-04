@@ -21,6 +21,8 @@ project(cellular_sendrecv)
 target_sources(app PRIVATE
   src/main.c
   ${POWERTEST_COMMON}/powertest_marker.c
+  ${POWERTEST_COMMON}/powertest_modem.c
   ${POWERTEST_COMMON}/powertest_lte.c
+  ${POWERTEST_COMMON}/powertest_tip.c
 )
 target_include_directories(app PRIVATE ${POWERTEST_COMMON})

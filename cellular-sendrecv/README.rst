@@ -100,7 +100,7 @@ Files
 *****
 
 ``src/main.c``
-   The test sequence, TIP payload and UDP socket.
+   The test sequence.
 ``Kconfig``, ``prj.conf``
    Payload size, test name, timeouts, TagoIO endpoint.
 ``overlay-power.conf``
@@ -109,5 +109,5 @@ Files
    Includes the shared marker pin definitions.
 
 Shared with the other tests, in ``../common``: marker helper and pins, LTE
-setup (``powertest_lte.c``), ``Kconfig.lte``, ``Kconfig.tagoio`` and the
-TagoIO secrets file.
+setup (``powertest_lte.c``), TIP payload and socket (``powertest_tip.c``),
+``Kconfig.lte``, ``Kconfig.tagoio`` and the TagoIO secrets file.

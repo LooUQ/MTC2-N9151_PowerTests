@@ -1,0 +1,26 @@
+#
+# Copyright (c) 2026 LooUQ, Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+
+menu "Power Test Settings"
+rsource "../common/Kconfig.powertest"
+
+config POWERTEST_GNSS_TIMEOUT_S
+	int "Max time (s) to wait for the fix"
+	default 300
+	help
+	  After this the receiver is stopped and RF turned off without a fix.
+
+config POWERTEST_GNSS_COEX0_CMD
+	string "COEX0 command for the external GNSS LNA (empty = skip)"
+	default "AT%XCOEX0=1,1,1570,1580"
+	help
+	  Configures the COEX0 pin that powers the MTC2-N9151's external GNSS
+	  LNA while the receiver runs, so the LNA current is part of the trace.
+
+endmenu
+
+menu "Zephyr Kernel"
+source "Kconfig.zephyr"
+endmenu

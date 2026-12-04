@@ -1,0 +1,36 @@
+#
+# Copyright (c) 2026 LooUQ, Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+
+menu "Power Test Settings"
+rsource "../common/Kconfig.powertest"
+rsource "../common/Kconfig.lte"
+rsource "../common/Kconfig.ntn"
+rsource "../common/Kconfig.tagoio"
+
+config POWERTEST_PAYLOAD_SIZE
+	int "UDP payload size (bytes), including the TIP header"
+	default 128
+
+config POWERTEST_TEST_NAME
+	string "Test name carried in the payload (TagoIO tid variable)"
+	default "NTNSR"
+
+config POWERTEST_RECV_TIMEOUT_S
+	int "Max wait (s) for the reply"
+	default 60
+
+config POWERTEST_RRC_IDLE_TIMEOUT_S
+	int "Max wait (s) for the network to release the RRC connection"
+	default 300
+	help
+	  Used twice: before the P0.13 marker (a timeout there stops the test
+	  with no marker), and after the reply, before CFUN=0 (a timeout there
+	  powers off anyway).
+
+endmenu
+
+menu "Zephyr Kernel"
+source "Kconfig.zephyr"
+endmenu

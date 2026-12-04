@@ -78,5 +78,7 @@ Shared with the other tests, in ``../common``:
    sequence.
 ``powertest_markers.dtsi``
    Marker pins (alias ``marker-test`` = P0.13, ``marker-iter`` = P0.14).
+``powertest_modem.c/.h``
+   Modem library init and CFUN=0 check.
 ``Kconfig.powertest``
    Timing settings (start delay, marker timing, loop interval).

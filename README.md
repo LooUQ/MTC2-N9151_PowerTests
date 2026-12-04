@@ -31,6 +31,7 @@ once in [common](common):
 
 - `powertest_marker.c/.h`: marker helper, added to each test by its `CMakeLists.txt`
 - `powertest_markers.dtsi`: marker pins, included by each test's `boards/mtc2n9151_nrf9151_ns.overlay`
+- `powertest_flash.dtsi`: flash layout with no bootloader (TF-M at 0x0, application at 0x40000), included by the same overlay. NCS v3.4.x takes the layout from devicetree, and the default nRF91 layout reserves 0x0 for MCUboot. Without this file the image has nothing at 0x0 and the board doesn't boot, or runs whatever an earlier project left there.
 - `Kconfig.powertest`: start delay, marker timing and loop interval, pulled in by each test's `Kconfig` (`rsource`)
 
 Tests that use the modem also use:

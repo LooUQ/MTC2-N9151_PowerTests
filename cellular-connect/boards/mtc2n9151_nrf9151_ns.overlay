@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Marker GPIOs (P0.13 test, P0.14 iteration) are defined once for all tests.
+ * powertest_flash.dtsi places TF-M at 0x0 (no bootloader).
  */
 
 #include "../../common/powertest_markers.dtsi"
+#include "../../common/powertest_flash.dtsi"

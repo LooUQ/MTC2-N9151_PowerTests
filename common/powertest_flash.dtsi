@@ -1,0 +1,46 @@
+/*
+ * Copyright (c) 2026 LooUQ, Inc.
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Flash layout for the power tests: no bootloader.
+ *
+ * In NCS v3.4.x the Partition Manager is off and the flash layout comes from
+ * devicetree. The default nRF91 layout (nordic/nrf91xx_partition.dtsi)
+ * reserves 0x0-0xFFFF for MCUboot and links TF-M at 0x10000. The power tests
+ * build with no bootloader (SB_CONFIG_BOOTLOADER_NONE), so with that layout
+ * nothing is written at 0x0 and the device cannot boot: it runs whatever an
+ * earlier project left there, or nothing.
+ *
+ * This moves the primary slot to the start of flash:
+ *   0x00000 TF-M (secure)      256 KB
+ *   0x40000 application (NS)   256 KB
+ * The secondary slot and the TF-M storage areas are unchanged.
+ */
+
+/delete-node/ &boot_partition;
+/delete-node/ &slot0_partition;
+
+&flash0 {
+	partitions {
+		slot0_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x00000000 0x80000>;
+			ranges = <0x0 0x0 0x80000>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			slot0_s_partition: partition@0 {
+				compatible = "zephyr,mapped-partition";
+				label = "image-0-secure";
+				reg = <0x00000000 0x40000>;
+			};
+
+			slot0_ns_partition: partition@40000 {
+				compatible = "zephyr,mapped-partition";
+				label = "image-0-nonsecure";
+				reg = <0x00040000 0x40000>;
+			};
+		};
+	};
+};

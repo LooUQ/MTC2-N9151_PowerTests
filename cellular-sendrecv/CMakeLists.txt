@@ -6,11 +6,11 @@ cmake_minimum_required(VERSION 3.20.0)
 # Code shared by every power test
 set(POWERTEST_COMMON ${CMAKE_CURRENT_SOURCE_DIR}/../common)
 
-# TagoIO token/hash, kept out of git. See common/secrets.conf.example.
+# TagoIO hash/serial, kept out of git. See common/secrets.conf.example.
 if(EXISTS ${POWERTEST_COMMON}/secrets.conf)
   list(APPEND EXTRA_CONF_FILE ${POWERTEST_COMMON}/secrets.conf)
 else()
-  message(WARNING "common/secrets.conf not found: TagoIO token/hash are empty "
+  message(WARNING "common/secrets.conf not found: TagoIO hash/serial are empty "
                   "and the test will stop before the marker. Copy "
                   "common/secrets.conf.example to common/secrets.conf.")
 endif()

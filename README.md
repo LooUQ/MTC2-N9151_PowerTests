@@ -49,7 +49,7 @@ NTN tests also use:
 - `Kconfig.ntn`: band list and device position (default: LooUQ, Traverse City, MI)
 
 Tests that send data to TagoIO (TIP over UDP) also use `powertest_tip.c/.h`
-(payload, socket), `Kconfig.tagoio` and `common/secrets.conf`, which holds the device token and hash and is ignored by
+(payload, socket), `Kconfig.tagoio` and `common/secrets.conf`, which holds the TIP authorization hash and device serial and is ignored by
 git. Copy `common/secrets.conf.example` to `common/secrets.conf` and fill it
 in.
 

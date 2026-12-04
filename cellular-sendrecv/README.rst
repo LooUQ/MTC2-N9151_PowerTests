@@ -15,7 +15,7 @@ Sequence
 Setup, outside the measured window:
 
 #. Boot. P0.13 and P0.14 are configured as outputs, driven low.
-#. Checks that need no radio: TagoIO token and hash are set, payload builds.
+#. Checks that need no radio: TagoIO hash and serial are valid (hash: 16 hex characters), payload builds.
 #. Modem library init, ``AT+CFUN=0`` (confirmed), then at CFUN=0: PSM off,
    eDRX off, APN ``go.mono`` on the default context (cid 0), LTE-M only.
 #. Connect (attach), DNS lookup of the TagoIO server, open the UDP socket.
@@ -54,15 +54,22 @@ Payload
 
 A TagoIO TIP ``PUSH``, padded to exactly 128 bytes, the whole UDP payload::
 
-   PUSH|<hash>|<token>|[tid=CELLSR;pad=0123456789...]
+   PUSH|<hash>|<serial>|[tid=CELLSR;pad=0123456789...]
 
 The header must fit in the payload size; the build fails if it does not.
 
-The TagoIO token and hash are kept out of git, shared by every test that
-sends data. Copy ``../common/secrets.conf.example`` to
-``../common/secrets.conf`` and fill in ``CONFIG_TAGO_DEVICE_TOKEN`` and
-``CONFIG_TAGO_HASH``. ``CMakeLists.txt`` merges it into both builds. Without it
-the build prints a warning and the test stops before the marker.
+The TagoIO credentials are kept out of git, shared by every test that sends
+data. Copy ``../common/secrets.conf.example`` to ``../common/secrets.conf``
+and fill in:
+
+* ``CONFIG_TAGO_HASH``: the TagoTiP authorization hash, exactly 16 hex
+  characters, from a TagoTiP authorization in TagoIO. Not the device token
+  (a 36-character UUID): the server answers ``ACK|ERR|invalid_payload`` to that.
+* ``CONFIG_TAGO_SERIAL``: the device's serial in TagoIO.
+
+``CMakeLists.txt`` merges the file into both builds. Without it the build
+prints a warning. The test checks both values at boot, prints what is wrong
+(never the values) and stops before the marker if either is invalid.
 
 Builds
 ******

@@ -13,20 +13,23 @@
 #include <stdint.h>
 
 /* Length of a TIP PUSH header for test name tid (a string literal):
- *   PUSH|<hash>|<token>|[tid=<name>;pad=]
+ *   PUSH|<hash>|<serial>|[tid=<name>;pad=]
  * Use in a BUILD_ASSERT against the payload size.
  */
 #define PT_TIP_HEADER_LEN(tid)                                      \
 	((sizeof("PUSH|||[tid=;pad=]") - 1) +                        \
-	 (sizeof(CONFIG_TAGO_HASH) - 1) + (sizeof(CONFIG_TAGO_DEVICE_TOKEN) - 1) + \
+	 (sizeof(CONFIG_TAGO_HASH) - 1) + (sizeof(CONFIG_TAGO_SERIAL) - 1) + \
 	 (sizeof(tid) - 1))
 
-/* Returns 0 if the TagoIO token and hash are both set. */
+/* Returns 0 if the TIP credentials are usable: CONFIG_TAGO_HASH is exactly
+ * 16 hex characters and CONFIG_TAGO_SERIAL is 1-100 letters, digits, '-' or
+ * '_'. Otherwise prints what is wrong (never the values) and returns -1.
+ */
 int pt_tip_credentials_check(void);
 
 /* Build a TIP PUSH padded to exactly size bytes into buf (buf_size must be at
  * least size + 1):
- *   PUSH|<hash>|<token>|[tid=<tid>;pad=0123456789...]
+ *   PUSH|<hash>|<serial>|[tid=<tid>;pad=0123456789...]
  * Returns size, or -1 if the header alone does not fit.
  */
 int pt_tip_payload_build(char *buf, size_t buf_size, int size, const char *tid);

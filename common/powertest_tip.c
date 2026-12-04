@@ -4,6 +4,7 @@
  */
 
 #include <errno.h>
+#include <stdbool.h>
 #include <string.h>
 
 #include <zephyr/kernel.h>
@@ -12,14 +13,66 @@
 
 #include "powertest_tip.h"
 
+#define TIP_HASH_LEN   16
+#define TIP_SERIAL_MAX 100
+
+static bool is_hex(char c)
+{
+	return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+}
+
+static bool is_serial_char(char c)
+{
+	return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+	       c == '-' || c == '_';
+}
+
+/* The values themselves are never printed: only what is wrong with them. */
 int pt_tip_credentials_check(void)
 {
-	if (strlen(CONFIG_TAGO_DEVICE_TOKEN) == 0 || strlen(CONFIG_TAGO_HASH) == 0) {
-		printk("TagoIO token/hash not set: copy common/secrets.conf.example to "
+	const char *hash = CONFIG_TAGO_HASH;
+	const char *serial = CONFIG_TAGO_SERIAL;
+	size_t hash_len = strlen(hash);
+	size_t serial_len = strlen(serial);
+	int err = 0;
+
+	if (hash_len == 0 || serial_len == 0) {
+		printk("TagoIO hash/serial not set: copy common/secrets.conf.example to "
 		       "common/secrets.conf and rebuild\n");
 		return -1;
 	}
-	return 0;
+
+	if (hash_len != TIP_HASH_LEN) {
+		printk("CONFIG_TAGO_HASH is %u characters; the TIP authorization hash is "
+		       "exactly %d hex characters%s\n", (unsigned int)hash_len, TIP_HASH_LEN,
+		       hash_len == 36 ? " (36 looks like a device token, not the hash)" : "");
+		err = -1;
+	} else {
+		for (size_t i = 0; i < hash_len; i++) {
+			if (!is_hex(hash[i])) {
+				printk("CONFIG_TAGO_HASH has a non-hex character at position %u\n",
+				       (unsigned int)i);
+				err = -1;
+				break;
+			}
+		}
+	}
+
+	if (serial_len > TIP_SERIAL_MAX) {
+		printk("CONFIG_TAGO_SERIAL is %u characters; the maximum is %d\n",
+		       (unsigned int)serial_len, TIP_SERIAL_MAX);
+		err = -1;
+	}
+	for (size_t i = 0; i < serial_len; i++) {
+		if (!is_serial_char(serial[i])) {
+			printk("CONFIG_TAGO_SERIAL has an invalid character at position %u "
+			       "(allowed: letters, digits, '-', '_')\n", (unsigned int)i);
+			err = -1;
+			break;
+		}
+	}
+
+	return err;
 }
 
 int pt_tip_payload_build(char *buf, size_t buf_size, int size, const char *tid)
@@ -31,7 +84,7 @@ int pt_tip_payload_build(char *buf, size_t buf_size, int size, const char *tid)
 	}
 
 	n = snprintk(buf, buf_size, "PUSH|%s|%s|[tid=%s;pad=", CONFIG_TAGO_HASH,
-		     CONFIG_TAGO_DEVICE_TOKEN, tid);
+		     CONFIG_TAGO_SERIAL, tid);
 	if (n < 0 || n + 1 > size) {
 		return -1;
 	}

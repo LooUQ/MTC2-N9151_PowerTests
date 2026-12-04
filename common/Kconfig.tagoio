@@ -4,7 +4,9 @@
 #
 # TagoIO TIP (UDP) settings shared by the data power tests. Pull in with
 #   rsource "../common/Kconfig.tagoio"
-# The device token and hash go in common/secrets.conf (ignored by git); see
+#
+# TIP frame: PUSH|<TAGO_HASH>|<TAGO_SERIAL>|[body]
+# The hash and serial go in common/secrets.conf (ignored by git); see
 # common/secrets.conf.example.
 #
 
@@ -16,14 +18,19 @@ config TAGO_SERVER_PORT
 	int "TagoIO TIP UDP server port"
 	default 5683
 
-config TAGO_DEVICE_TOKEN
-	string "TagoIO device token"
-	default ""
-	help
-	  Set in common/secrets.conf (not committed).
-
 config TAGO_HASH
-	string "TagoIO device hash"
+	string "TagoIO TIP authorization hash"
 	default ""
 	help
-	  Set in common/secrets.conf (not committed).
+	  The TagoTiP authorization hash: exactly 16 hex characters, from a
+	  TagoTiP authorization in TagoIO. It is not the device token (a
+	  36-character UUID) or the authorization token itself, which is never
+	  sent. Checked at boot. Set in common/secrets.conf (not committed).
+
+config TAGO_SERIAL
+	string "TagoIO device serial"
+	default ""
+	help
+	  The device's serial number in TagoIO: 1-100 characters, letters,
+	  digits, '-' and '_'. Checked at boot. Set in common/secrets.conf
+	  (not committed).

@@ -17,7 +17,7 @@ Sequence
 Setup, outside the measured window:
 
 #. Boot. P0.13 and P0.14 are configured as outputs, driven low.
-#. Checks that need no radio: TagoIO token and hash are set, payload builds.
+#. Checks that need no radio: TagoIO hash and serial are valid (hash: 16 hex characters), payload builds.
 #. Modem library init, ``AT+CFUN=0`` (confirmed), then at CFUN=0: NTN NB-IoT
    only, PSM off, eDRX off, APN ``go.mono`` on cid 0, band lock ``255``,
    fixed device location (no GNSS), RAI enabled (``AT%RAI``).
@@ -64,9 +64,9 @@ Payload and credentials
 As in test 3: a TIP ``PUSH`` padded to exactly 128 bytes, the whole UDP
 payload, with test name ``NTNSR``::
 
-   PUSH|<hash>|<token>|[tid=NTNSR;pad=0123456789...]
+   PUSH|<hash>|<serial>|[tid=NTNSR;pad=0123456789...]
 
-The TagoIO token and hash come from ``../common/secrets.conf`` (ignored by
+The TagoIO hash and serial come from ``../common/secrets.conf`` (ignored by
 git). Copy ``../common/secrets.conf.example`` to ``../common/secrets.conf``
 and fill it in. The build fails if the header does not fit in 128 bytes.
 

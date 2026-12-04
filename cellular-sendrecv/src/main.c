@@ -36,7 +36,7 @@
 #include "powertest_tip.h"
 
 BUILD_ASSERT(PT_TIP_HEADER_LEN(CONFIG_POWERTEST_TEST_NAME) <= CONFIG_POWERTEST_PAYLOAD_SIZE,
-	     "TIP header (hash, token, test name) does not fit in the payload size");
+	     "TIP header (hash, serial, test name) does not fit in the payload size");
 
 static char payload[CONFIG_POWERTEST_PAYLOAD_SIZE + 1];
 static char reply[256];

@@ -1,8 +1,8 @@
-MTC2-N9151 Power Test 1: Baseline Idle, RF Off
-##############################################
+MTC2-N9151 Power Test 1: Baseline Application Loop, RF Off
+##########################################################
 
-Measures the floor current of the LooUQ MTC2-N9151 (nRF9151 SiP) running an
-application loop with the modem library initialized and the modem at minimum
+Measures the LooUQ MTC2-N9151 (nRF9151 SiP) running an application loop that
+queries the modem once a second while the modem stays at minimum
 functionality (``AT+CFUN=0``, RF off). Later power tests are compared against
 this baseline.
 
@@ -15,15 +15,35 @@ Sequence
 #. Boot. P0.13 (test marker) and P0.14 (iteration marker) are configured as
    outputs, driven low. This test has no iterations, so P0.14 stays low.
 #. Modem library init, ``AT+CFUN=0``, then ``AT+CFUN?`` confirms 0.
-   If any step fails, the test stops and **no marker is produced**.
+#. One trial run of the loop's AT command, so a command the modem rejects is
+   caught before the marker. If any setup step fails, the test stops and
+   **no marker is produced**.
 #. Wait ``CONFIG_POWERTEST_START_DELAY_S`` (5 s) to arm the instruments.
 #. **Marker:** P0.13 high for 500 ms, low, then wait 500 ms.
-#. **Power test state:** application loop that sleeps
-   ``CONFIG_POWERTEST_LOOP_INTERVAL_MS`` (1000 ms), wakes and sleeps again,
-   doing no other work. It runs until reset. Set the interval to 0 to sleep
-   forever (no periodic ticks).
+#. **Power test state:** application loop that runs until reset. Each pass:
 
-The baseline window therefore starts 1000 ms after the P0.13 rising edge.
+   * sleeps ``CONFIG_POWERTEST_LOOP_INTERVAL_MS`` (1000 ms);
+   * sends ``CONFIG_POWERTEST_LOOP_AT_CMD`` (``AT%XVBAT``, supply voltage) to
+     the modem, still at CFUN=0, and reads the answer.
+
+   Each pass wakes the application core and the modem core (over IPC), and
+   both then sleep again. The development build prints each answer; the
+   measurement build reads it and prints nothing.
+
+The baseline window therefore starts 1000 ms after the P0.13 rising edge, and
+the first query comes 1000 ms later. There is no P0.14 marker per pass: at a
+1 s interval the marker would dominate the trace, and the passes are evenly
+spaced.
+
+Reading the trace
+*****************
+
+* Between passes: the System ON idle floor with the modem at CFUN=0.
+* Once a second: a short spike, the modem query. Measure its charge per pass
+  and the average over a whole number of passes.
+* To measure the floor alone, set ``CONFIG_POWERTEST_LOOP_AT_CMD=""`` (the
+  loop then only sleeps and wakes) or ``CONFIG_POWERTEST_LOOP_INTERVAL_MS=0``
+  (sleeps forever).
 
 Builds
 ******
@@ -65,7 +85,9 @@ Files
 ``src/main.c``
    The test sequence.
 ``prj.conf``
-   Test timing parameters.
+   Test timing parameters and the loop's AT command.
+``Kconfig``
+   Defines ``CONFIG_POWERTEST_LOOP_AT_CMD``.
 ``overlay-power.conf``
    Measurement-build overrides.
 ``boards/mtc2n9151_nrf9151_ns.overlay``

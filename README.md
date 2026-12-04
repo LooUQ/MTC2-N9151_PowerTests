@@ -8,7 +8,7 @@ Each folder is a standalone Zephyr / nRF Connect SDK application.
 
 | Folder | Test |
 |---|---|
-| [baseline-idle](baseline-idle/README.rst) | 1. Baseline application loop, RF off (`AT+CFUN=0`) |
+| [baseline-idle](baseline-idle/README.rst) | 1. Baseline application loop, RF off (`AT+CFUN=0`): modem query (`AT%XVBAT`) every 1 s |
 | [cellular-connect](cellular-connect/README.rst) | 2. LTE-M network connect from RF off, then registered idle (APN `go.mono`, PSM/eDRX off) |
 | [cellular-sendrecv](cellular-sendrecv/README.rst) | 3. LTE-M send/receive, one 128-byte TagoIO TIP exchange from registered idle, no RAI; P0.14 between send and receive |
 | [ntn-connect](ntn-connect/README.rst) | 4. Test 2 over Skylo NTN: attach from RF off, then registered idle (fixed location, no GNSS) |

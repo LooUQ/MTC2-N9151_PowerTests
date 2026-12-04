@@ -5,6 +5,19 @@
 
 menu "Power Test Settings"
 rsource "../common/Kconfig.powertest"
+
+config POWERTEST_LOOP_AT_CMD
+	string "AT command sent by the application loop at each wake"
+	default "AT%XVBAT"
+	help
+	  The baseline loop wakes every POWERTEST_LOOP_INTERVAL_MS and sends this
+	  AT command to the modem, which stays at CFUN=0 (RF off). It measures
+	  what an application that talks to the modem costs on top of the idle
+	  floor: the application core wakes, the modem core wakes over IPC to
+	  answer, and both sleep again. The default, AT%XVBAT (supply voltage in
+	  mV), is valid at CFUN=0 and gives the same work every time. Use a
+	  command that does not turn on the radio. Empty: no query, the loop
+	  only sleeps and wakes.
 endmenu
 
 menu "Zephyr Kernel"

@@ -10,15 +10,15 @@
 
 config POWERTEST_NTN_LATITUDE
 	string "Device latitude (decimal degrees)"
-	default "44.698883"
+	default "44.698722"
 
 config POWERTEST_NTN_LONGITUDE
 	string "Device longitude (decimal degrees)"
-	default "-85.600258"
+	default "-85.600317"
 
 config POWERTEST_NTN_ALTITUDE
 	string "Device altitude (m)"
-	default "153.0"
+	default "225.0"
 
 config POWERTEST_NTN_LOCATION_ACCURACY_M
 	int "Accuracy (m) reported with the location"

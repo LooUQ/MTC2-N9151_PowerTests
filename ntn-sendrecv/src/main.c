@@ -11,7 +11,8 @@
  *     modem library init, AT+CFUN=0 (verified), PSM off, eDRX off, APN cid 0
  *     NTN: band lock, fixed device location (no GNSS)
  *     connect, resolve the TagoIO server and open the UDP socket
- *     wait for RRC idle, then CONFIG_POWERTEST_START_DELAY_S
+ *     wait for RRC idle (Skylo releases the setup connection after about
+ *     1.5-2 minutes), then CONFIG_POWERTEST_START_DELAY_S
  *   [P0.13] high 500 ms, low, wait 500 ms
  *   RAI_ONE_RESP, send 128-byte TIP PUSH
  *   [P0.14] short pulse (10 ms): send handed to the modem

@@ -10,9 +10,9 @@ Each folder is a standalone Zephyr / nRF Connect SDK application.
 |---|---|
 | [baseline-idle](baseline-idle/README.rst) | 1. Baseline application loop, RF off (`AT+CFUN=0`): modem query (`AT%XVBAT`) every 1 s |
 | [cellular-connect](cellular-connect/README.rst) | 2. LTE-M network connect from RF off, then registered idle (APN `go.mono`, PSM/eDRX off) |
-| [cellular-sendrecv](cellular-sendrecv/README.rst) | 3. LTE-M send/receive, one 128-byte TagoIO TIP exchange from registered idle, no RAI; short P0.14 pulses at send hand-off and reply arrival |
+| [cellular-sendrecv](cellular-sendrecv/README.rst) | 3. LTE-M send/receive, one 128-byte TagoIO TIP exchange, no RAI. Setup waits for the network to release the attach connection, so the exchange starts from registered idle and includes the connection setup each reporting cycle pays; short P0.14 pulses at send hand-off and reply arrival |
 | [ntn-connect](ntn-connect/README.rst) | 4. Test 2 over Skylo NTN: attach from RF off, then registered idle (fixed location, no GNSS); short P0.14 pulse at registration |
-| [ntn-sendrecv](ntn-sendrecv/README.rst) | 5. Test 3 over Skylo NTN: one 128-byte TIP exchange, **with RAI** (Skylo needs it to release the connection) |
+| [ntn-sendrecv](ntn-sendrecv/README.rst) | 5. Test 3 over Skylo NTN: one 128-byte TIP exchange from registered idle, **with RAI** (Skylo needs it to release the connection). The wait for the release of the attach connection puts the marker 2-3 minutes after power-on |
 | [gnss-fix](gnss-fix/README.rst) | 6. GNSS single fix, cold start (stored GNSS data deleted each run), LTE off, then RF off |
 | [common](common) | Shared code used by every test (not a test) |
 

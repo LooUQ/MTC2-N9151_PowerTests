@@ -25,6 +25,20 @@ Setup, outside the measured window:
 If any setup step fails, the modem is set to CFUN=0 and **no marker is
 produced**.
 
+Why the test waits for RRC idle before sending
+==============================================
+
+The attach and DNS lookup leave an RRC connection up until the network's
+inactivity timer releases it. The test waits for that release on purpose:
+the exchange then starts from registered idle, as it does for a deployed
+device that wakes up to report. The measured cost therefore includes what
+every such message pays: getting a connection (random access and RRC
+setup), the uplink and downlink, and the release tail.
+
+Sending on the setup connection instead would skip the connection setup and
+measure only the first message after an attach. That result would also vary
+with how far into the inactivity timer the send happened to land.
+
 The exchange under test:
 
 #. **P0.13:** high 500 ms, low, wait 500 ms.

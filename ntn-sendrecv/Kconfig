@@ -23,11 +23,12 @@ config POWERTEST_RECV_TIMEOUT_S
 
 config POWERTEST_RRC_IDLE_TIMEOUT_S
 	int "Max wait (s) for the network to release the RRC connection"
-	default 300
+	default 600
 	help
 	  Used twice: before the P0.13 marker (a timeout there stops the test
 	  with no marker), and after the reply, before CFUN=0 (a timeout there
-	  powers off anyway).
+	  powers off anyway). Before the marker, Skylo released the setup
+	  connection 92-112 s after registration in bench runs.
 
 endmenu
 

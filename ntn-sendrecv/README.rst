@@ -22,11 +22,26 @@ Setup, outside the measured window:
    only, PSM off, eDRX off, APN ``go.mono`` on cid 0, band lock ``255``,
    fixed device location (no GNSS), RAI enabled (``AT%RAI``).
 #. Connect (attach), DNS lookup of the TagoIO server, open the UDP socket.
-#. Wait for RRC idle (up to ``CONFIG_POWERTEST_RRC_IDLE_TIMEOUT_S``, 300 s),
+#. Wait for RRC idle (up to ``CONFIG_POWERTEST_RRC_IDLE_TIMEOUT_S``, 600 s),
    then ``CONFIG_POWERTEST_START_DELAY_S`` (5 s).
 
 If any setup step fails, the modem is set to CFUN=0 and **no marker is
 produced**.
+
+Why the test waits for RRC idle before sending
+==============================================
+
+As in test 3: the exchange starts from registered idle, as it does for a
+deployed device that wakes up to report, so the measured cost includes
+getting a connection over the satellite (sync, random access, RRC setup), the
+uplink and downlink, and the release tail. Sending on the setup connection
+would measure only the first message after an attach.
+
+On Skylo this wait is long: the network held the setup connection about
+1.5-2 minutes after registration in bench runs (see `Setup wait: the marker comes minutes
+after power-on`_). A deployed device pays that hold only after its first
+attach, and avoids it after each message by sending with RAI, as this test
+does.
 
 The exchange under test:
 
@@ -36,7 +51,7 @@ The exchange under test:
 #. Receive the reply at once (up to ``CONFIG_POWERTEST_RECV_TIMEOUT_S``, 60 s).
 #. **P0.14, short pulse #2** (10 ms): the reply has arrived, or the receive
    timed out. Then set ``RAI_NO_DATA``.
-#. Wait for RRC idle (up to 300 s), so the release tail is in the trace.
+#. Wait for RRC idle (up to 600 s), so the release tail is in the trace.
 #. ``CFUN=0``. The modem detaches (a short burst of RF activity at the end of
    the trace), then the application idles with RF off.
 
@@ -57,13 +72,27 @@ As in test 3, the two short P0.14 pulses split the exchange:
 * The pulses are 10 ms (``CONFIG_POWERTEST_MARKER_SHORT_MS``), so set the
   logic analyzer's sample rate high enough to catch them.
 
-Setup risk: RRC idle before the marker
-**************************************
+Setup wait: the marker comes minutes after power-on
+***************************************************
 
-The DNS lookup in setup runs without RAI. If Skylo keeps that connection up
-for longer than the 300 s RRC-idle timeout, the test stops before P0.13.
-Check with the development build: it prints the RRC transitions with their
-times. If this happens, raise ``CONFIG_POWERTEST_RRC_IDLE_TIMEOUT_S``.
+Skylo keeps the connection from the attach and DNS lookup up until its own
+inactivity timer runs out: 92 s and 112 s after registration in two
+development runs, about 85 s in a measurement run. P0.13 therefore came 2-3
+minutes after power-on. Record for at least
+4 minutes.
+
+On the trace, that connection looks like idle paging, about 30 mA every 2 s
+on a µA floor, but the period gives it away: 2.048 s is a connected-mode DRX
+cycle, while NB-IoT idle paging cycles are 1.28, 2.56, 5.12 or 10.24 s.
+
+Setting ``RAI_NO_DATA`` on the socket in setup did not shorten this: RAI is
+signalled with uplink data, and setup sends none. If the 600 s RRC-idle wait
+runs out, the test stops before P0.13 with the modem at CFUN=0, and the trace
+drops to the RF-off floor.
+
+Bench timings of the exchange (two development runs): about 4.5-5.4 s from
+P0.14 #1 to RRC connected, 9.9-11.2 s from send to reply, and 1.74 s from
+the reply to RRC idle.
 
 Payload and credentials
 ***********************
@@ -110,7 +139,8 @@ Measurement procedure
 #. Arm the power analyzer and the logic analyzer (trigger on the P0.13 rising
    edge, also capture P0.14), and keep the logic analyzer ground common with
    the board. The marker comes after the attach, the DNS lookup and the RRC
-   release, which on NTN can take several minutes after power-on.
+   release: 2-3 minutes after power-on outdoors. Record for at least
+   4 minutes.
 
 Files
 *****

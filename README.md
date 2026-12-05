@@ -3,6 +3,10 @@
 Power-consumption test applications for the LooUQ MTC2-N9151 (nRF9151 SiP).
 Each folder is a standalone Zephyr / nRF Connect SDK application.
 
+**Results:** the measurement results are in the
+[MTC2-N9151 power test results PDF](https://drive.google.com/file/d/1fMZ9HVPxXt8_WZN7XZ9yBSTIg7amLLNt/view?usp=drive_link)
+on the LooUQ Google Drive.
+
 - **SDK:** nRF Connect SDK v3.4.2
 - **Board:** `mtc2n9151/nrf9151/ns`, built with `-DBOARD_ROOT=C:/ncs/loouq`
 

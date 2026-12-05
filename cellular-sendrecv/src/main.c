@@ -13,9 +13,13 @@
  *     wait for RRC idle, then CONFIG_POWERTEST_START_DELAY_S
  *   [P0.13] high 500 ms, low, wait 500 ms
  *   send 128-byte TIP PUSH
- *   [P0.14] high 500 ms, low, wait 500 ms
+ *   [P0.14] short pulse (10 ms): send handed to the modem
  *   receive the reply (up to CONFIG_POWERTEST_RECV_TIMEOUT_S)
+ *   [P0.14] short pulse (10 ms): reply received (or receive timed out)
  *   wait for RRC idle, then CFUN=0 (detach), application loop with RF off
+ *
+ * Trace segments: P0.14 #1 -> #2 is the uplink and the server round trip;
+ * after P0.14 #2 is the release tail until the network's inactivity timer.
  *
  * Any setup failure stops the test before P0.13, so a capture with no P0.13
  * pulse is not a valid run. Use the measurement build (overlay-power.conf)
@@ -45,6 +49,7 @@ int main(void)
 {
 	int64_t sent_at;
 	ssize_t len;
+	int send_errno, recv_errno;
 	int fd = -1;
 	int payload_len;
 
@@ -96,15 +101,23 @@ int main(void)
 	pt_marker_signal(&pt_marker_test, "send/receive start");
 
 	len = zsock_send(fd, payload, payload_len, 0);
+	send_errno = errno;
 	sent_at = k_uptime_get();
+	/* send() only hands the datagram to the modem: the RRC connection and
+	 * uplink follow this pulse on the trace.
+	 */
+	pt_marker_pulse(&pt_marker_iter, "send handed to modem");
 	if (len != payload_len) {
-		printk("Send failed, result %d, errno %d\n", (int)len, errno);
+		printk("Send failed, result %d, errno %d\n", (int)len, send_errno);
 	}
 
-	pt_marker_signal(&pt_marker_iter, "between send and receive");
-
+	/* Receive at once, so nothing delays the reply; the second pulse marks
+	 * its arrival (or the end of the receive timeout).
+	 */
 	len = zsock_recv(fd, reply, sizeof(reply), 0);
-	pt_tip_log_reply(reply, (int)len, errno, sent_at);
+	recv_errno = errno;
+	pt_marker_pulse(&pt_marker_iter, len > 0 ? "reply received" : "receive ended, no reply");
+	pt_tip_log_reply(reply, (int)len, recv_errno, sent_at);
 
 	/* Let the release tail into the trace before detaching. */
 	if (pt_lte_wait_rrc_idle(K_SECONDS(CONFIG_POWERTEST_RRC_IDLE_TIMEOUT_S)) != 0) {

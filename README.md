@@ -10,7 +10,7 @@ Each folder is a standalone Zephyr / nRF Connect SDK application.
 |---|---|
 | [baseline-idle](baseline-idle/README.rst) | 1. Baseline application loop, RF off (`AT+CFUN=0`): modem query (`AT%XVBAT`) every 1 s |
 | [cellular-connect](cellular-connect/README.rst) | 2. LTE-M network connect from RF off, then registered idle (APN `go.mono`, PSM/eDRX off) |
-| [cellular-sendrecv](cellular-sendrecv/README.rst) | 3. LTE-M send/receive, one 128-byte TagoIO TIP exchange from registered idle, no RAI; P0.14 between send and receive |
+| [cellular-sendrecv](cellular-sendrecv/README.rst) | 3. LTE-M send/receive, one 128-byte TagoIO TIP exchange from registered idle, no RAI; short P0.14 pulses at send hand-off and reply arrival |
 | [ntn-connect](ntn-connect/README.rst) | 4. Test 2 over Skylo NTN: attach from RF off, then registered idle (fixed location, no GNSS) |
 | [ntn-sendrecv](ntn-sendrecv/README.rst) | 5. Test 3 over Skylo NTN: one 128-byte TIP exchange, **with RAI** (Skylo needs it to release the connection) |
 | [gnss-fix](gnss-fix/README.rst) | 6. GNSS single fix, cold start (stored GNSS data deleted each run), LTE off, then RF off |
@@ -19,12 +19,14 @@ Each folder is a standalone Zephyr / nRF Connect SDK application.
 ## Common conventions
 
 **Marker GPIOs**, for lining up the logic analyzer with the current trace.
-Each signal is 500 ms high, then 500 ms low, before the event it marks:
+A full marker is 500 ms high, then 500 ms low, before the event it marks
+(`pt_marker_signal()`); a short marker is a single 10 ms pulse inside the
+event (`pt_marker_pulse()`):
 
 | Pin | Alias | Marks |
 |---|---|---|
 | P0.13 | `marker-test` | Start of the state under test (once) |
-| P0.14 | `marker-iter` | Each iteration of the event under test (tests with iterations) |
+| P0.14 | `marker-iter` | Points inside the event under test. Tests 3 and 5 use two short 10 ms pulses (`pt_marker_pulse()`), at send hand-off and at reply arrival, without the 500 ms gap. |
 
 The pins, the helper (`pt_marker_signal()`) and the shared timing Kconfig live
 once in [common](common):

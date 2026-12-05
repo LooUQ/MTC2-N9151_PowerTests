@@ -14,8 +14,10 @@
  *     wait for RRC idle, then CONFIG_POWERTEST_START_DELAY_S
  *   [P0.13] high 500 ms, low, wait 500 ms
  *   RAI_ONE_RESP, send 128-byte TIP PUSH
- *   [P0.14] high 500 ms, low, wait 500 ms
- *   receive the reply (up to CONFIG_POWERTEST_RECV_TIMEOUT_S), RAI_NO_DATA
+ *   [P0.14] short pulse (10 ms): send handed to the modem
+ *   receive the reply (up to CONFIG_POWERTEST_RECV_TIMEOUT_S)
+ *   [P0.14] short pulse (10 ms): reply received (or receive timed out)
+ *   RAI_NO_DATA
  *   wait for RRC idle, then CFUN=0 (detach), application loop with RF off
  *
  * Any setup failure stops the test before P0.13, so a capture with no P0.13
@@ -55,6 +57,7 @@ int main(void)
 {
 	int64_t sent_at;
 	ssize_t len;
+	int send_errno, recv_errno;
 	int fd = -1;
 	int payload_len;
 
@@ -110,15 +113,23 @@ int main(void)
 	 */
 	set_rai(fd, RAI_ONE_RESP, "one response");
 	len = zsock_send(fd, payload, payload_len, 0);
+	send_errno = errno;
 	sent_at = k_uptime_get();
+	/* send() only hands the datagram to the modem: the RRC connection and
+	 * uplink follow this pulse on the trace.
+	 */
+	pt_marker_pulse(&pt_marker_iter, "send handed to modem");
 	if (len != payload_len) {
-		printk("Send failed, result %d, errno %d\n", (int)len, errno);
+		printk("Send failed, result %d, errno %d\n", (int)len, send_errno);
 	}
 
-	pt_marker_signal(&pt_marker_iter, "between send and receive");
-
+	/* Receive at once, so nothing delays the reply; the second pulse marks
+	 * its arrival (or the end of the receive timeout).
+	 */
 	len = zsock_recv(fd, reply, sizeof(reply), 0);
-	pt_tip_log_reply(reply, (int)len, errno, sent_at);
+	recv_errno = errno;
+	pt_marker_pulse(&pt_marker_iter, len > 0 ? "reply received" : "receive ended, no reply");
+	pt_tip_log_reply(reply, (int)len, recv_errno, sent_at);
 
 	/* Release now if the reply never came. */
 	set_rai(fd, RAI_NO_DATA, "no more data");

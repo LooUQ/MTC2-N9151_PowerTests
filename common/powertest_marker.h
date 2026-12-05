@@ -36,4 +36,12 @@ int pt_marker_init(void);
  */
 void pt_marker_signal(const struct gpio_dt_spec *marker, const char *what);
 
+/* Short in-event marker: drive the marker high for
+ * CONFIG_POWERTEST_MARKER_SHORT_MS (10 ms), then low, with no gap. For
+ * marking a point inside the event under test (for example the hand-off of a
+ * send, or the arrival of a reply) without holding up what follows. The
+ * rising edge is the marked instant.
+ */
+void pt_marker_pulse(const struct gpio_dt_spec *marker, const char *what);
+
 #endif /* POWERTEST_MARKER_H_ */

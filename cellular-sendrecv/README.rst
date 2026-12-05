@@ -29,8 +29,10 @@ The exchange under test:
 
 #. **P0.13:** high 500 ms, low, wait 500 ms.
 #. Send the 128-byte TIP ``PUSH``.
-#. **P0.14:** high 500 ms, low, wait 500 ms.
-#. Receive the reply (up to ``CONFIG_POWERTEST_RECV_TIMEOUT_S``, 30 s).
+#. **P0.14, short pulse #1** (10 ms): the send has been handed to the modem.
+#. Receive the reply at once (up to ``CONFIG_POWERTEST_RECV_TIMEOUT_S``, 30 s).
+#. **P0.14, short pulse #2** (10 ms): the reply has arrived, or the receive
+   timed out.
 #. Wait for RRC idle (up to 120 s), so the release tail is in the trace.
 #. ``CFUN=0``. The modem detaches from the network, which is a short burst of
    RF activity at the end of the trace. The application then idles with RF off,
@@ -39,15 +41,29 @@ The exchange under test:
 Reading the trace
 *****************
 
-* The send starts 1000 ms after the P0.13 rising edge: the RRC connection
-  setup, uplink and its acknowledgment follow.
-* The **reply can arrive while P0.14 is still signalling**: the modem receives
-  it over the radio and buffers it. The read after P0.14 only fetches it
-  from the modem, so the downlink RF activity may come before the P0.14
-  falling edge. The development build prints how long after the send the
-  reply was read.
-* After the reply, the connection stays up until the network's inactivity
-  timer releases it, then the modem is in registered idle until CFUN=0.
+The two short P0.14 pulses split the exchange into three segments:
+
+=============================== ============================================
+Segment                         What the radio does
+=============================== ============================================
+P0.13 + 1000 ms to P0.14 #1     The application builds and hands off the
+                                datagram (a few ms).
+P0.14 #1 to P0.14 #2            RRC connection setup, uplink, and the server
+                                round trip until the reply arrives.
+After P0.14 #2                  The release tail: the connection stays up
+                                until the network's inactivity timer
+                                releases it, then registered idle until
+                                CFUN=0 and the detach burst.
+=============================== ============================================
+
+* ``send()`` only hands the datagram to the modem, so the RF activity of the
+  uplink comes **after** pulse #1.
+* Pulse #2 comes right after the modem delivers the reply to the
+  application; the downlink RF activity ends just before it. The
+  development build prints the time from send to reply.
+* If no reply arrives, pulse #2 marks the end of the receive timeout.
+* The pulses are 10 ms (``CONFIG_POWERTEST_MARKER_SHORT_MS``), so set the
+  logic analyzer's sample rate high enough to catch them.
 
 Payload
 *******

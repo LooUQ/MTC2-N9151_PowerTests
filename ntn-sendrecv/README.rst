@@ -32,9 +32,10 @@ The exchange under test:
 
 #. **P0.13:** high 500 ms, low, wait 500 ms.
 #. Set ``RAI_ONE_RESP`` on the socket, then send the 128-byte TIP ``PUSH``.
-#. **P0.14:** high 500 ms, low, wait 500 ms.
-#. Receive the reply (up to ``CONFIG_POWERTEST_RECV_TIMEOUT_S``, 60 s), then
-   set ``RAI_NO_DATA``.
+#. **P0.14, short pulse #1** (10 ms): the send has been handed to the modem.
+#. Receive the reply at once (up to ``CONFIG_POWERTEST_RECV_TIMEOUT_S``, 60 s).
+#. **P0.14, short pulse #2** (10 ms): the reply has arrived, or the receive
+   timed out. Then set ``RAI_NO_DATA``.
 #. Wait for RRC idle (up to 300 s), so the release tail is in the trace.
 #. ``CFUN=0``. The modem detaches (a short burst of RF activity at the end of
    the trace), then the application idles with RF off.
@@ -42,13 +43,19 @@ The exchange under test:
 Reading the trace
 *****************
 
-* The send starts 1000 ms after the P0.13 rising edge.
-* With ``RAI_ONE_RESP``, the modem releases the connection as soon as the
-  reply has arrived. Over the satellite link, the reply may arrive during or
-  after P0.14. If it arrives during P0.14, the read after P0.14 only fetches
-  it from the modem's buffer. The development build prints how long after the
-  send the reply was read.
-* ``RAI_NO_DATA`` after the read releases the connection if no reply came.
+As in test 3, the two short P0.14 pulses split the exchange:
+
+* **P0.13 + 1000 ms to P0.14 #1:** the application hands off the datagram (a
+  few ms).
+* **P0.14 #1 to P0.14 #2:** connection setup over the satellite link, uplink,
+  and the server round trip until the reply arrives. The development build
+  prints the time from send to reply.
+* **After P0.14 #2:** with ``RAI_ONE_RESP``, the modem releases the connection
+  as soon as the reply has arrived, so the release tail is short. If no reply
+  came, pulse #2 marks the end of the receive timeout, and ``RAI_NO_DATA``
+  then releases the connection.
+* The pulses are 10 ms (``CONFIG_POWERTEST_MARKER_SHORT_MS``), so set the
+  logic analyzer's sample rate high enough to catch them.
 
 Setup risk: RRC idle before the marker
 **************************************

@@ -40,3 +40,17 @@ void pt_marker_signal(const struct gpio_dt_spec *marker, const char *what)
 	gpio_pin_set_dt(marker, 0);
 	k_msleep(CONFIG_POWERTEST_MARKER_GAP_MS);
 }
+
+void pt_marker_pulse(const struct gpio_dt_spec *marker, const char *what)
+{
+	int64_t at = k_uptime_get();
+
+	gpio_pin_set_dt(marker, 1);
+	k_msleep(CONFIG_POWERTEST_MARKER_SHORT_MS);
+	gpio_pin_set_dt(marker, 0);
+
+	/* Print after the falling edge, so console output (development build only)
+	 * never delays the edge the trace is aligned on.
+	 */
+	printk("[%lld ms] MARKER P0.%02u (short): %s\n", at, marker->pin, what);
+}

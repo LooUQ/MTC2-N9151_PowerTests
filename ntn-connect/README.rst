@@ -11,8 +11,7 @@ Target: nRF Connect SDK **v3.4.2**, board ``mtc2n9151/nrf9151/ns``
 Sequence
 ********
 
-#. Boot. P0.13 and P0.14 are configured as outputs, driven low. This test has
-   no iterations, so P0.14 stays low.
+#. Boot. P0.13 and P0.14 are configured as outputs, driven low.
 #. Modem library init, ``AT+CFUN=0`` (confirmed), then at CFUN=0:
 
    * NTN NB-IoT system mode only, PLMN selection optimization off
@@ -28,12 +27,27 @@ Sequence
 #. **Power test state**, starting 1000 ms after the P0.13 rising edge:
 
    * connect: ``CFUN=1``, satellite search, NTN attach
+   * **P0.14, short pulse** (10 ms, ``CONFIG_POWERTEST_MARKER_SHORT_MS``):
+     registered, the attach is done
    * RRC connected until it is released
    * registered idle, in an application loop that wakes every
      ``CONFIG_POWERTEST_LOOP_INTERVAL_MS`` (1000 ms), until reset
 
 If the modem is not registered within ``CONFIG_POWERTEST_CONNECT_TIMEOUT_S``
-(600 s), it is set back to CFUN=0 and the trace drops to the RF-off floor.
+(600 s), it is set back to CFUN=0 and the trace drops to the RF-off floor,
+with no P0.14 pulse.
+
+Reading the trace
+*****************
+
+* **P0.13 + 1000 ms to P0.14:** satellite search and attach. On the bench
+  run (outdoors, clean start) this took about 50 s: about 30 s to find the
+  cell, then about 20 s of attach signalling.
+* **After P0.14:** the RRC connection usually stays up after registration.
+  In that run it was not released within 2½ minutes. The drop to
+  registered-idle current marks the release.
+* The pulse is 10 ms, so set the logic analyzer's sample rate high enough to
+  catch it.
 
 No data is sent, so RAI is not used. Earlier NTN testing found that Skylo
 needs RAI to release the connection, so the RRC connection after the attach
@@ -72,7 +86,8 @@ Measurement procedure
 #. **Power-cycle the board.** A debug session leaves the nRF9151 debug
    interface powered until power-on reset.
 #. Arm the power analyzer and the logic analyzer (trigger on the P0.13 rising
-   edge), and keep the logic analyzer ground common with the board.
+   edge, also capture P0.14), and keep the logic analyzer ground common with
+   the board.
 #. The connect starts 1000 ms after the P0.13 rising edge.
 
 Files

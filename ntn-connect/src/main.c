@@ -12,14 +12,15 @@
  *   NTN: band lock, fixed device location (no GNSS)
  *   wait CONFIG_POWERTEST_START_DELAY_S        (arm the instruments)
  *   [P0.13] high 500 ms, low, wait 500 ms
- *   power test state: connect (CFUN=1, satellite search, attach), RRC
- *     connected until released, then registered idle in an application loop
- *     waking every CONFIG_POWERTEST_LOOP_INTERVAL_MS, forever
+ *   power test state: connect (CFUN=1, satellite search, attach)
+ *   [P0.14] one short pulse (CONFIG_POWERTEST_MARKER_SHORT_MS) at registration
+ *   RRC connected until released, then registered idle in an application
+ *     loop waking every CONFIG_POWERTEST_LOOP_INTERVAL_MS, forever
  *
  * If no registration within CONFIG_POWERTEST_CONNECT_TIMEOUT_S, the modem is
- * set back to CFUN=0 so the trace drops to the RF-off floor.
+ * set back to CFUN=0 so the trace drops to the RF-off floor, with no P0.14
+ * pulse.
  *
- * Single connect, no iterations: the P0.14 iteration marker stays low.
  * Use the measurement build (overlay-power.conf) with the debug probe
  * disconnected and the board power-cycled; see README.rst.
  */
@@ -61,6 +62,10 @@ int main(void)
 		printk("Connect failed; modem to CFUN=0\n");
 		(void)lte_lc_power_off();
 	} else {
+		/* Registered: the attach is done. The RRC connection usually stays
+		 * up after this until the network releases it.
+		 */
+		pt_marker_pulse(&pt_marker_iter, "registered");
 		pt_lte_log_connection();
 	}
 

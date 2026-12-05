@@ -64,3 +64,35 @@ add a row to the table above.
 **Before measuring:** flash the measurement build, disconnect the SWD probe and
 serial adapter, then power-cycle the board. A debug session keeps the
 nRF9151 debug interface powered until a power-on reset.
+
+## One-time board preparation: keep the debug port open
+
+Do this once on a new board, and again after any `nrfutil device recover`.
+
+The nRF9151 locks its debug port (APPROTECT) at every power-on reset unless
+UICR.APPROTECT holds the "unprotected" value `0x50FA50FA`; the firmware then
+opens it at boot (`CONFIG_NRF_APPROTECT_USE_UICR`, the default in these
+builds). An erased UICR, as `recover` leaves it, reads as protected. The board
+then stays debuggable while the probe keeps resetting it, but locks at the
+first power cycle, for example the one before a measurement. The next flash
+fails with "the target must be recovered", and every measurement would end in
+another recovery.
+
+Write the unprotected value to UICR.APPROTECT (0x00FF8000) and
+UICR.SECUREAPPROTECT (0x00FF802C) with
+[common/uicr_unprotect.hex](common/uicr_unprotect.hex):
+
+```console
+nrfutil device recover --serial-number <J-Link S/N>
+nrfutil device program --serial-number <J-Link S/N> --firmware common/uicr_unprotect.hex --options chip_erase_mode=ERASE_NONE,verify=VERIFY_READ
+nrfutil device x-read --serial-number <J-Link S/N> --address 0x00FF8000 --bytes 4 --direct
+nrfutil device x-read --serial-number <J-Link S/N> --address 0x00FF802C --bytes 4 --direct
+```
+
+Both reads must return `50FA50FA`. `recover` erases application flash and
+UICR (not the modem firmware), so flash the test afterwards. `west flash`
+erases only the ranges the image touches, and the images contain no UICR data,
+so the setting survives later flashes and power cycles.
+
+`nrfutil device protection-get --serial-number <J-Link S/N>` shows the current
+state. "Debug access is currently disabled" means the board is locked.

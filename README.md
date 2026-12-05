@@ -65,34 +65,65 @@ add a row to the table above.
 serial adapter, then power-cycle the board. A debug session keeps the
 nRF9151 debug interface powered until a power-on reset.
 
-## One-time board preparation: keep the debug port open
+## Debug port (APPROTECT) and flashing
 
-Do this once on a new board, and again after any `nrfutil device recover`.
+**Short version:** once a board has run a **measurement build**, its debug
+port is closed. Before the next flash, recover it and write UICR (commands
+below), then flash. This is expected, not a fault.
 
-The nRF9151 locks its debug port (APPROTECT) at every power-on reset unless
-UICR.APPROTECT holds the "unprotected" value `0x50FA50FA`; the firmware then
-opens it at boot (`CONFIG_NRF_APPROTECT_USE_UICR`, the default in these
-builds). An erased UICR, as `recover` leaves it, reads as protected. The board
-then stays debuggable while the probe keeps resetting it, but locks at the
-first power cycle, for example the one before a measurement. The next flash
-fails with "the target must be recovered", and every measurement would end in
-another recovery.
+### Why the debug port closes
 
-Write the unprotected value to UICR.APPROTECT (0x00FF8000) and
-UICR.SECUREAPPROTECT (0x00FF802C) with
-[common/uicr_unprotect.hex](common/uicr_unprotect.hex):
+The nRF9151 opens its debug port only when both conditions hold:
+
+1. **Hardware:** UICR.APPROTECT and UICR.SECUREAPPROTECT hold the
+   "unprotected" value `0x50FA50FA`. An erased UICR, as `nrfutil device
+   recover` leaves it, reads as protected.
+2. **Software:** the firmware writes `APPROTECT.DISABLE` at boot. These builds
+   do that by default (`CONFIG_NRF_APPROTECT_USE_UICR`).
+
+On top of that, **nRF9151 Errata 36** ("Access port gets locked in WFI and
+WFE"): the `APPROTECT.DISABLE` registers are not retained in SYSTEM ON IDLE,
+so the port closes as soon as the chip reaches its deepest idle state.
+
+| Build | Deepest idle reached? | Debug port while running |
+|---|---|---|
+| Development (`prj.conf`) | No: the UART receiver keeps the chip out of it | Open, if UICR is set |
+| Measurement (`overlay-power.conf`, `CONFIG_SERIAL=n`) | Yes, within about a second of boot | **Closed** |
+
+Nordic's workaround, constant-latency mode, keeps the registers but raises
+the idle current, so it does not belong in a power test. For measurement, a
+closed debug port is what we want anyway: no debug logic stays powered.
+
+The symptom is that the next flash fails with "the target must be
+recovered", or `nrfutil device protection-get` reports "Debug access is
+currently disabled".
+
+### Recover and flash
+
+Use this whenever the debug port is closed: after a measurement build has
+run, on a new board, or if a flash says the target must be recovered.
 
 ```console
 nrfutil device recover --serial-number <J-Link S/N>
 nrfutil device program --serial-number <J-Link S/N> --firmware common/uicr_unprotect.hex --options chip_erase_mode=ERASE_NONE,verify=VERIFY_READ
 nrfutil device x-read --serial-number <J-Link S/N> --address 0x00FF8000 --bytes 4 --direct
 nrfutil device x-read --serial-number <J-Link S/N> --address 0x00FF802C --bytes 4 --direct
+west flash -d <test>/build_dev     # or build_power
 ```
 
-Both reads must return `50FA50FA`. `recover` erases application flash and
-UICR (not the modem firmware), so flash the test afterwards. `west flash`
-erases only the ranges the image touches, and the images contain no UICR data,
-so the setting survives later flashes and power cycles.
+- `recover` erases application flash, UICR and RAM. It does **not** erase the
+  modem firmware. On these test boards nothing else is lost.
+- [common/uicr_unprotect.hex](common/uicr_unprotect.hex) writes `0x50FA50FA`
+  to UICR.APPROTECT (0x00FF8000) and UICR.SECUREAPPROTECT (0x00FF802C). Both
+  reads must return `50FA50FA`.
+- Without the UICR step, a development build still runs, but its debug port
+  closes at the next power cycle.
+- `west flash` erases only the ranges the image touches, and the images
+  contain no UICR data, so UICR survives later flashes.
 
 `nrfutil device protection-get --serial-number <J-Link S/N>` shows the current
-state. "Debug access is currently disabled" means the board is locked.
+state.
+
+References: [nRF9151 Errata 36](https://docs.nordicsemi.com/bundle/errata_nRF9151_Rev2/page/ERR/nRF9151/Rev2/latest/anomaly_151_36.html),
+[nRF9151 access port protection](https://docs.nordicsemi.com/bundle/ps_nrf9151/page/dif.html),
+[NCS: Managing access port protection](https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/security/ap_protect.html).

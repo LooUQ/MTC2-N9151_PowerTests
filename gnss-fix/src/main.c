@@ -2,7 +2,7 @@
  * Copyright (c) 2026 LooUQ, Inc.
  * SPDX-License-Identifier: Apache-2.0
  *
- * MTC2-N9151 power test 6: GNSS single fix, cold start.
+ * MTC2-N9151 power test 4: GNSS single fix, cold start.
  *
  * Measures one GNSS position fix from a cold start with the internal GNSS
  * receiver (LTE off), then the receiver is stopped and RF is turned off.

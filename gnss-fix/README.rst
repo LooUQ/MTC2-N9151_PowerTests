@@ -1,4 +1,4 @@
-MTC2-N9151 Power Test 6: GNSS Single Fix (Cold Start)
+MTC2-N9151 Power Test 4: GNSS Single Fix (Cold Start)
 #####################################################
 
 Measures one GNSS position fix on the LooUQ MTC2-N9151 (nRF9151 SiP) with the

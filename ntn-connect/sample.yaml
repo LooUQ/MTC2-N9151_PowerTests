@@ -1,5 +1,5 @@
 sample:
-  description: MTC2-N9151 power test 4 - Skylo NTN connect, then registered idle
+  description: MTC2-N9151 power test 5 - Skylo NTN connect, then registered idle
   name: powertest NTN connect
 common:
   platform_allow:

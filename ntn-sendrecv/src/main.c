@@ -2,7 +2,7 @@
  * Copyright (c) 2026 LooUQ, Inc.
  * SPDX-License-Identifier: Apache-2.0
  *
- * MTC2-N9151 power test 5: NTN send/receive, 128 bytes, TagoIO TIP (UDP).
+ * MTC2-N9151 power test 6: NTN send/receive, 128 bytes, TagoIO TIP (UDP).
  *
  * Same as test 3 (cellular-sendrecv), over Skylo NTN, with one difference:
  * the exchange uses RAI, because Skylo needs it to release the connection.

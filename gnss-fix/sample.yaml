@@ -1,5 +1,5 @@
 sample:
-  description: MTC2-N9151 power test 6 - GNSS single fix, cold start
+  description: MTC2-N9151 power test 4 - GNSS single fix, cold start
   name: powertest GNSS fix
 common:
   platform_allow:

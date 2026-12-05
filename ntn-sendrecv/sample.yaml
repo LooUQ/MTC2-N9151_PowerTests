@@ -1,5 +1,5 @@
 sample:
-  description: MTC2-N9151 power test 5 - Skylo NTN 128-byte TagoIO TIP send/receive (RAI)
+  description: MTC2-N9151 power test 6 - Skylo NTN 128-byte TagoIO TIP send/receive (RAI)
   name: powertest NTN send/receive
 common:
   platform_allow:

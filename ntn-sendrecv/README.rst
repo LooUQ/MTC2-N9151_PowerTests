@@ -1,4 +1,4 @@
-MTC2-N9151 Power Test 5: NTN Send/Receive, 128 Bytes (TagoIO TIP)
+MTC2-N9151 Power Test 6: NTN Send/Receive, 128 Bytes (TagoIO TIP)
 #################################################################
 
 Same as test 3 (``cellular-sendrecv``) over Skylo NTN (NTN NB-IoT, Monogoto

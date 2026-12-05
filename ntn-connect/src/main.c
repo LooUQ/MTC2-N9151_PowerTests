@@ -2,7 +2,7 @@
  * Copyright (c) 2026 LooUQ, Inc.
  * SPDX-License-Identifier: Apache-2.0
  *
- * MTC2-N9151 power test 4: NTN connect (Skylo, NTN NB-IoT).
+ * MTC2-N9151 power test 5: NTN connect (Skylo, NTN NB-IoT).
  *
  * Same as test 2 (cellular-connect), over Skylo NTN: one attach from RF off,
  * then the registered-idle current once the RRC connection is released.

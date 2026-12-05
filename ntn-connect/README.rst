@@ -1,4 +1,4 @@
-MTC2-N9151 Power Test 4: NTN Connect (Skylo)
+MTC2-N9151 Power Test 5: NTN Connect (Skylo)
 ############################################
 
 Same as test 2 (``cellular-connect``) over Skylo NTN (NTN NB-IoT, Monogoto
